@@ -1,6 +1,21 @@
 # TOTEM 38-Key — Colemak DH ZMK Keymap
 
-A highly optimized 38-key keymap for the [TOTEM keyboard](https://github.com/abadona/totem), built on ZMK firmware with Colemak DH alpha layout, hand-aware hold-taps, combos, and macros.
+```
+                 ▄▄▄                                     ▄▄▄
+ ▄█████▄    ▄███████████▄    ▄███████   ▄███████   ▄███████   ▄█   █▄    ▄█   █▄
+███   ███  ███   ███   ███  ███   ███  ███   ███  ███   ███  ███   ███  ███   ███
+███   ███  ███   ███   ███  ███   ███  ███   ███  ███   █▀   ███   ███  ███   ███
+███   ███  ███   ███   ███ ▄███▄▄▄███ ▄███▄▄▄██▀  ███       ▄███▄▄▄███▄ ███▄▄▄███
+███   ███  ███   ███   ███ ▀███▀▀▀███ ▀███▀▀▀▀    ███      ▀▀███▀▀▀███  ▀▀▀▀▀▀███
+███   ███  ███   ███   ███  ███   ███ ██████████  ███   █▄   ███   ███  ▄██   ███
+███   ███  ███   ███   ███  ███   ███  ███   ███  ███   ███  ███   ███  ███   ███
+ ▀█████▀    ▀█   ███   █▀   ███   █▀   ███   ███  ███████▀   ███   █▀    ▀█████▀
+                                       ███   █▀
+
+                              ───  TOTEM  ×  OMARCHY  ───
+```
+
+A highly optimized 38-key keymap for the [TOTEM keyboard](https://github.com/abadona/totem), built on ZMK firmware with Colemak DH alpha layout, hand-aware hold-taps, combos, and macros. Designed and daily-driven on [Omarchy Linux](https://omarchy.org/).
 
 ![Keymap Visualizer](zmktutorial.html) — open `zmktutorial.html` in your browser for an interactive layer viewer.
 
@@ -140,3 +155,4 @@ MIT — use, modify, and share freely.
 - [ZMK Firmware](https://zmk.dev) — the firmware powering this keymap
 - [TOTEM Keyboard](https://github.com/abadona/totem) — the split ergonomic keyboard
 - [Colemak DH](https://colemak.com) — the alpha layout
+- [Omarchy Linux](https://omarchy.org/) — the Linux distro this keymap was built and daily-driven on
