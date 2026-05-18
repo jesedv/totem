@@ -1,0 +1,335 @@
+// TOTEM 38-Key - Colemak DH + Omarchy
+// Matrix: Row1=10, Row2=10, Row3=12 (LEX1 + 5L + 5R + REX1), Row4=6 thumbs
+// Positions: Row1=0-9  Row2=10-19  Row3=20-31  Thumbs=32-37
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/pointing.h>
+
+#define BASE 0
+#define L1   1   // Sym      — activated by LLT2
+#define L2   2   // Sys      — activated by RRT3
+#define L3   3   // Num      — activated by LLT1
+#define L4   4   // Mods     — activated by REX1
+#define L5   5   // Mods2    — activated by LEX1
+#define L6   6   // Fn       — activated by L1 + L2 simultaneously
+
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 150
+
+/ {
+    behaviors {
+
+        // ── lt for LEFT-SIDE keys ──────────────────────────────────────
+        // Used on: LEX1 (pos 20) and LLT1 (pos 32)
+        // hold-trigger-key-positions = RIGHT hand only
+        // Meaning: hold is only recognized when a right-hand key is pressed.
+        // Same-hand rolls never accidentally activate the layer.
+        lt_l: layer_tap_left {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <125>;
+            hold-trigger-on-release;
+            hold-trigger-key-positions = <
+                5  6  7  8  9
+                15 16 17 18 19
+                26 27 28 29 30 31
+                35 36 37
+            >;
+            bindings = <&mo>, <&kp>;
+        };
+
+        // ── lt for RIGHT-SIDE key ──────────────────────────────────────
+        // Used on: REX1 (pos 31)
+        // hold-trigger-key-positions = LEFT hand only
+        // Mirror of lt_l — hold only fires when a left-hand key is pressed.
+        lt_r: layer_tap_right {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <125>;
+            hold-trigger-on-release;
+            hold-trigger-key-positions = <
+                0  1  2  3  4
+                10 11 12 13 14
+                20 21 22 23 24 25
+                32 33 34
+            >;
+            bindings = <&mo>, <&kp>;
+        };
+
+        // ── Sticky key ────────────────────────────────────────────────
+        sk: sticky_key {
+            compatible = "zmk,behavior-sticky-key";
+            #binding-cells = <1>;
+            bindings = <&kp>;
+            release-after-ms = <1200>;
+            quick-release;
+            ignore-modifiers;
+        };
+
+
+    };
+
+    // ─────────────────────────────────────────────
+    // MACROS
+    // ─────────────────────────────────────────────
+    macros {
+        quote_underscore: quote_underscore {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp DQT &kp UNDER>;
+        };
+        gui_space: gui_space {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(SPACE)>;
+        };
+        gui_enter: gui_enter {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(ENTER)>;
+        };
+        gui_alt_space: gui_alt_space {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(LA(SPACE))>;
+        };
+        gui_ctrl_v: gui_ctrl_v {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(LC(V))>;
+        };
+        gui_ctrl_n: gui_ctrl_n {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(LC(N))>;
+        };
+        gui_alt_enter: gui_alt_enter {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(LA(ENTER))>;
+        };
+        gui_shift_f: gui_shift_f {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(LS(F))>;
+        };
+        gui_shift_alt_f: gui_shift_alt_f {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(LS(LA(F)))>;
+        };
+        gui_ctrl_e: gui_ctrl_e {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(LC(E))>;
+        };
+        gui_print: gui_print {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(PSCRN)>;
+        };
+        gui_tab: gui_tab {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(TAB)>;
+        };
+        gui_esc: gui_esc {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LG(ESC)>;
+        };
+        gui_shift: gui_shift {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&sk LG(LSHFT)>;
+        };
+
+        ctrl_p: ctrl_p {
+            compatible = "zmk,behavior-macro";
+            label = "CTRL_P";
+            #binding-cells = <0>;
+            bindings = <&kp LC(P)>;
+        };
+
+        ctrl_shift_p: ctrl_shift_p {
+            compatible = "zmk,behavior-macro";
+            label = "CTRL_SHIFT_P";
+            #binding-cells = <0>;
+            bindings = <&kp LC(LS(P))>;
+        };
+
+        gui_ctrl_b: gui_ctrl_b {
+            compatible = "zmk,behavior-macro";
+            label = "GUI_CTRL_B";
+            #binding-cells = <0>;
+            bindings = <&kp LG(LC(B))>;
+        };
+        n_tilde: n_tilde {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <15>;
+            tap-ms = <30>;
+            bindings = <&kp LC(LS(U)) &kp N0 &kp N0 &kp F &kp N1 &kp RET>;
+        };
+        ctrl_backslash_ctrl_n: ctrl_backslash_ctrl_n {
+            compatible = "zmk,behavior-macro";
+            label = "CTRL_BACKSLASH_CTRL_N";
+            #binding-cells = <0>;
+            bindings = <&kp LC(BACKSLASH) &kp LC(N)>;
+        };
+        tty_f3: tty_f3 {
+            compatible = "zmk,behavior-macro";
+            label = "TTY_F3";
+            #binding-cells = <0>;
+            bindings = <&kp LC(LA(F3))>;
+        };
+
+    };
+
+    // ─────────────────────────────────────────────
+    // COMBOS — active on L4 and L5 only
+    // ─────────────────────────────────────────────
+    combos {
+    compatible = "zmk,combos";
+
+    combo_ar  { bindings = <&kp COLON>;  key-positions = <10 11>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_rs  { bindings = <&kp LBKT>;   key-positions = <11 12>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_st  { bindings = <&kp LBRC>;   key-positions = <12 13>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_as  { bindings = <&kp N0>;     key-positions = <10 12>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_rt  { bindings = <&kp LT>;     key-positions = <11 13>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_at  { bindings = <&kp LPAR>;   key-positions = <10 13>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_wf  { bindings = <&kp UNDER>;  key-positions = <1 2>;   timeout-ms = <30>; layers = <4 5 6>; };
+    combo_fp  { bindings = <&kp HASH>;   key-positions = <2 3>;   timeout-ms = <30>; layers = <4 5 6>; };
+    combo_lu  { bindings = <&kp Q>;      key-positions = <6 7>;   timeout-ms = <30>; layers = <4 5 6>; };
+    combo_uy  { bindings = <&kp MINUS>;  key-positions = <7 8>;   timeout-ms = <30>; layers = <4 5 6>; };
+    combo_ne  { bindings = <&kp RBRC>;   key-positions = <16 17>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_ie  { bindings = <&kp RBKT>;   key-positions = <18 17>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_in  { bindings = <&kp GT>;     key-positions = <18 16>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_eo  { bindings = <&kp DLLR>;   key-positions = <17 19>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_io  { bindings = <&kp SQT>;    key-positions = <18 19>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_on  { bindings = <&kp RPAR>;   key-positions = <19 16>; timeout-ms = <30>; layers = <4 5 6>; };
+    combo_gm  { bindings = <&kp DQT>;    key-positions = <14 15>; timeout-ms = <30>; layers = <4 5 6>; };
+};
+
+        keymap {
+        compatible = "zmk,keymap";
+
+        // ── BASE (Colemak DH) ──────────────────────────────────────────
+        // Note: &lt_l on left-side keys, &lt_r on right-side key
+        base_layer {
+            display-name = "BASE";
+            bindings = <
+                &kp Q        &kp W      &kp F      &kp P      &kp B          &kp J      &kp L      &kp U      &kp Y      &kp SEMI
+                &kp A        &kp R      &kp S      &kp T      &kp G          &kp M      &kp N      &kp E      &kp I      &kp O
+                &lt_l L5 TAB &kp Z      &kp X      &kp C      &kp D  &kp V  &kp K      &kp H      &kp COMMA  &kp DOT    &mt LSHFT FSLH   &lt_r L4 ESC
+                &lt_l L3 DEL &mo L1     &kp BSPC                      &kp SPACE  &lt_r L6 ENTER  &mo L2
+            >;
+        };
+
+        // ── L1 Sym  (LLT2) ────────────────────────────────────────────
+        layer1 {
+            display-name = "L1 Sym";
+            bindings = <
+                &kp TILDE  &kp AT     &kp LSHFT   &kp PRCNT  &kp AMPS       &kp CARET  &kp MINUS  &kp EQUAL  &kp PLUS   &kp STAR
+                &kp LC(A)  &kp LC(S)  &kp LC(C)  &kp LC(V)  &kp PIPE       &kp BSLH   &kp LEFT   &kp UP     &kp DOWN   &kp RIGHT
+                &kp LGUI   &gui_shift &kp LS(TAB)  &kp LG(C)  &kp LG(V)  &gui_ctrl_v  &kp HOME  &gui_space  &quote_underscore  &kp LC(B)  &kp QMARK  &kp END
+                &gui_alt_enter    &trans     &kp EXCL                      &gui_enter  &sk LC(LALT)  &gui_alt_space
+            >;
+        };
+
+        // ── L2 Sys  (RRT3) ────────────────────────────────────────────
+        layer2 {
+            display-name = "L2 Sys";
+            bindings = <
+                &kp LC(LS(S))        &kp F2  &kp LG(LS(LA(LEFT)))      &kp LG(LS(LA(RIGHT)))      &kp F5             &gui_ctrl_n  &kp C_PREV    &kp C_NEXT       &kp C_VOL_DN   &kp C_VOL_UP
+                &kp TAB      &kp LC(X)  &kp LC(LS(TAB))      &kp LC(TAB)       &kp LC(Z)     &kp PSCRN    &gui_shift_f  &gui_shift_alt_f  &msc SCRL_UP   &msc SCRL_DOWN
+                &kp LS(ENTER)  &kp LC(N)  &kp LC(T)      &kp LC(LS(T))  &kp LC(LS(N))  &kp LC(LS(V))  &gui_print  &gui_ctrl_e  &trans  &gui_esc  &kp LC(W)  &kp LG(W)
+                &kp LALT       &kp LSHFT  &kp LCTRL                      &kp F11 &kp F12  &trans
+            >;
+        };
+
+        // ── L3 Num  (LLT1) ────────────────────────────────────────────
+        layer3 {
+            display-name = "L3 Num";
+            bindings = <
+                &kp LC(LS(A))   &ctrl_p     &ctrl_shift_p     &gui_ctrl_b     &kp F3         &kp N0     &kp N5  &kp N6  &kp N7     &kp N8
+                &kp LGUI      &kp LCTRL  &kp LALT   &kp LSHFT  &bt BT_SEL 0     &kp N9     &kp N1  &kp N2  &kp N3     &kp N4
+                &n_tilde      &sk LG(LSHFT)      &kp BSPC     &kp ENTER  &kp LG(LA(S))         &bt BT_SEL 1  &kp SPACE  &kp LEFT  &kp UP  &kp DOWN  &kp RIGHT  &kp LG(S)
+                &trans        &kp CARET     &kp STAR  &kp MINUS  &kp EQUAL  &kp PLUS
+            >;
+        };
+
+        // ── L4 Mods  (REX1) ───────────────────────────────────────────
+        layer4 {
+            display-name = "L4 Mods";
+            bindings = <
+                &kp Q                  &kp W          &kp F      &kp P      &kp B          &kp J  &kp L  &kp U     &kp Y     &out OUT_TOG
+                &kp A                  &kp R          &kp S      &kp T      &kp G          &kp M  &kp N  &kp E     &kp I     &kp O
+                &sk LG(LS(B)) &kp Z          &kp X      &kp C      &kp D  &kp V  &kp K  &kp H  &kp LALT  &kp LGUI  &kp LCTRL  &trans
+                &sk LG(LALT)           &sk LG(LCTRL)  &sk LG(LSHFT)               &kp LSHFT  &sk LC(LALT)  &sk LC(LSHFT)
+            >;
+        };
+
+        // ── L5 Mods2  (LEX1) ──────────────────────────────────────────
+        layer5 {
+            display-name = "L5 Mods2";
+            bindings = <
+                &kp Q      &kp W          &kp F      &kp P      &kp B          &kp J  &kp L  &kp U     &kp Y     &bt BT_CLR
+                &kp A      &kp R          &kp S      &kp T      &kp G          &kp M  &kp N  &kp E     &kp I     &kp O
+                &trans     &kp Z          &kp X      &kp C      &kp D  &kp V  &kp K  &kp H  &kp LALT  &kp LGUI  &kp LCTRL  &kp LS(TAB)
+                &sk LG(LALT)  &sk LG(LCTRL)  &kp LSHFT               &sk LG(LSHFT)  &sk LC(LALT)  &sk LC(LSHFT)
+            >;
+        };
+
+        // ── L6 Fn  (L1 + L2) ──────────────────────────────────────────
+        // Row1:  F1   F2   F3   F4   F5       F6   F7   F8   F9  F10
+        // Row2: F11  F12   __   __   __        __   __   __   __   __
+        // Row3: LEX1 BT0  BT1  BT2  BT3  BT4     BTCLR OUTTOG __ __ __ REX1
+        // Thumb:  __   __   __                    __   __   __
+        layer6 {
+            display-name = "L6 Fn";
+            bindings = <
+                &kp LG(N1)  &kp LG(N2)  &kp LG(N3) &kp LG(N4)  &kp LG(N5)   &kp LC(N5)   &kp LC(N1)   &kp LC(N2)   &kp LC(N3)   &kp LC(N4)
+                &kp N0   &kp LPAR       &kp LBRC       &kp DLLR      &kp LT  &kp GT     &kp LG(LEFT)     &kp LG(UP) &kp LG(DOWN) &kp LG(RIGHT)
+                &kp LC(BSPC)   &kp LBKT &kp RPAR &kp RBRC &kp RBKT  &kp LG(LS(LC(SPACE)))  &kp UNDER &kp H  &kp K &kp J  &kp L   &kp HASH
+                &kp DQT  &kp COLON  &kp SQT      &ctrl_backslash_ctrl_n  &trans  &kp LC(SLASH)
+            >;
+        };
+    };
+};

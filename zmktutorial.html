@@ -1,0 +1,422 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0d0d0f;min-height:100%}
+:root{
+ --bg:#0d0d0f;--surface:#18181b;--surface2:#222228;--surface3:#2a2a32;
+ --border:#2e2e38;--border2:#3d3d4d;--text:#e8e8f0;--text2:#9090a8;--text3:#55556a;
+ --accent:#6c63ff;--accent2:#4f49cc;--accentbg:#1a183a;
+ --green:#22c97a;--greenbg:#0e2218;--heldbg:#0a1f14;
+ --yellow:#f5c842;--yellowbg:#211e08;
+ --purple:#c084fc;--purplebg:#1e0e2e;
+ --blue:#5ab0f5;--bluebg:#0a1525;
+ --red:#f07070;--redbg:#1f0a0a;
+}
+.wrap{background:var(--bg);min-height:100vh;padding:18px 16px 28px;font-family:system-ui,-apple-system,sans-serif}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.layer-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-right:2px}
+.layer-btn{font-size:11px;font-weight:500;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;transition:all .15s}
+.layer-btn:hover{border-color:var(--accent);color:var(--text)}
+.layer-btn.active{background:var(--accentbg);color:#a8a3ff;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent2)}
+.layer-btn[data-l="6"]{border-color:#1a3555;color:var(--blue)}
+.layer-btn[data-l="6"].active{background:var(--bluebg);color:var(--blue);border-color:#3a6a9a}
+
+.layer-desc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.ld-title{font-size:13px;font-weight:600;color:var(--text);min-width:100px}
+.ld-trigger{font-size:10px;font-weight:600;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;white-space:nowrap;margin-top:3px;display:inline-block}
+.ld-body{font-size:12px;color:var(--text2);line-height:1.7;flex:1;min-width:200px}
+
+.kb{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:5px;align-items:center}
+.row.center{justify-content:center}
+.sep{width:14px;flex-shrink:0}
+.key{position:relative;min-width:54px;height:46px;border-radius:9px;border:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;transition:border-color .12s,background .12s}
+.key:hover{border-color:var(--border2);background:var(--surface3);z-index:10}
+.key .kl{font-size:11px;font-weight:600;color:var(--text);line-height:1.2;text-align:center;max-width:50px;word-break:break-word}
+.key .ks{font-size:9px;font-weight:500;color:var(--text3);line-height:1;text-align:center;margin-top:2px;letter-spacing:.04em}
+.key.thumb{min-width:60px;height:42px;background:var(--surface2);border-color:var(--border2)}
+.key.ext{min-width:50px;border-color:var(--border2)}
+.key.trans{background:var(--bg);border:1px dashed var(--border2);opacity:.5}
+.key.trans .kl{color:var(--text3)}
+.key.none{background:var(--bg);border-color:var(--border);opacity:.35}
+.key.none .kl{color:var(--text3)}
+.key.held{background:var(--heldbg);border-color:#1a4a2e}
+.key.held .kl{color:var(--green)}
+.key.held .ks{color:#18693e}
+.key.macro{background:var(--purplebg);border-color:#3a1a5a}
+.key.macro .kl{color:var(--purple)}
+.key.macro .ks{color:#7040a0}
+.key.combo{background:var(--yellowbg);border-color:#3d3410}
+.key.combo .kl{color:var(--yellow)}
+.key.combo .ks{color:#a88c20}
+.key.fn{background:var(--bluebg);border-color:#1a3555}
+.key.fn .kl{color:var(--blue)}
+.key.fn .ks{color:#2a5a8a}
+.key.bt{background:#1a0e2e;border-color:#3a1a5a}
+.key.bt .kl{color:#d090ff}
+.key.bt .ks{color:#7040a0}
+.key.danger{background:var(--redbg);border-color:#4a1a1a}
+.key.danger .kl{color:var(--red)}
+.key.layer{background:var(--accentbg);border-color:var(--accent2)}
+.key.layer .kl{color:#a8a3ff}
+.key.layer .ks{color:var(--accent2)}
+
+.tooltip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1c1c24;border:1px solid var(--border2);border-radius:10px;padding:8px 12px;z-index:9999;opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;min-width:140px;max-width:230px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.key:hover .tooltip{opacity:1;visibility:visible}
+.tt{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.td{font-size:10px;color:var(--text2);line-height:1.5;margin-top:1px}
+.td.ce{color:#a88c20;margin-top:2px;padding-top:2px;border-top:1px solid #2a2510}
+.td.ce:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.tt-tag{display:inline-block;font-size:9px;font-weight:600;padding:1px 5px;border-radius:4px;margin-bottom:4px;letter-spacing:.06em;text-transform:uppercase}
+.tag-macro{background:var(--purplebg);color:var(--purple);border:1px solid #3a1a5a}
+.tag-combo{background:var(--yellowbg);color:var(--yellow);border:1px solid #3d3410}
+.tag-layer{background:var(--accentbg);color:#a8a3ff;border:1px solid var(--accent2)}
+.tag-held{background:var(--heldbg);color:var(--green);border:1px solid #1a4a2e}
+.tag-fn{background:var(--bluebg);color:var(--blue);border:1px solid #1a3555}
+.tag-bt{background:#1a0e2e;color:#d090ff;border:1px solid #3a1a5a}
+
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.lg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3)}
+.lsq{width:11px;height:11px;border-radius:3px;border:1px solid transparent;flex-shrink:0}
+</style>
+
+<div class="wrap">
+<div class="controls">
+  <span class="layer-label">Layer</span>
+  <button class="layer-btn active" data-l="0">BASE</button>
+  <button class="layer-btn" data-l="1">L1 Sym</button>
+  <button class="layer-btn" data-l="2">L2 Sys</button>
+  <button class="layer-btn" data-l="3">L3 Num</button>
+  <button class="layer-btn" data-l="4">L4 Mods</button>
+  <button class="layer-btn" data-l="5">L5 Mods2</button>
+  <button class="layer-btn" data-l="6">L6 Fn</button>
+</div>
+<div class="layer-desc" id="ldesc"></div>
+<div class="kb" id="kb"></div>
+<div class="legend">
+  <div class="lg"><div class="lsq" style="background:var(--yellowbg);border-color:#3d3410"></div>combo (L4/L5/L6)</div>
+  <div class="lg"><div class="lsq" style="background:var(--purplebg);border-color:#3a1a5a"></div>macro</div>
+  <div class="lg"><div class="lsq" style="background:var(--heldbg);border-color:#1a4a2e"></div>held / activator</div>
+  <div class="lg"><div class="lsq" style="background:var(--accentbg);border-color:var(--accent2)"></div>layer tap</div>
+  <div class="lg"><div class="lsq" style="background:var(--bluebg);border-color:#1a3555"></div>F-key</div>
+  <div class="lg"><div class="lsq" style="background:#1a0e2e;border-color:#3a1a5a"></div>bluetooth</div>
+  <div class="lg"><div class="lsq" style="background:var(--bg);border:1px dashed var(--border2)"></div>transparent</div>
+  <div class="lg"><div class="lsq" style="background:var(--bg);border-color:var(--border);opacity:.4"></div>none / blocked</div>
+</div>
+</div>
+
+<script>
+const DESCS={
+  0:{title:"BASE — Colemak DH",trigger:"always active",
+      body:"Main typing layer. Colemak DH alpha layout. Left outer (LEX1) = Tab tap / L5 hold (lt_l — fires only when right-hand key pressed). Right outer (REX1) = Esc tap / L4 hold (lt_r — fires only when left-hand key pressed). Row 3 right: / tap / Shift hold (mod-tap). Left thumb: Del/L3 hold, Mo L1, Backspace. Right thumb: Space, Enter/L6 hold, Mo L2."},
+ 1:{title:"L1 — Symbols",trigger:"hold Mo L1 (left middle thumb)",
+       body:"Symbols and editing shortcuts. Top row: ~@⇧%& and ^-=+*. Home row left: Ctrl+A/S/C/V, pipe. Home row right: backslash and arrows. Bottom row: GUI, one-shot GUI+Shift, Shift+Tab, GUI+C, GUI+V, GUI+Ctrl+V, Home, GUI+Space, quote+underscore, Ctrl+B, ?, End. Thumbs: GUI+Alt+Enter, trans, !, GUI+Enter, OSM Ctrl+Alt, GUI+Alt+Space."},
+ 2:{title:"L2 — System",trigger:"hold Mo L2 (right middle thumb)",
+       body:"System controls. Top row: Ctrl+Shift+S, F2, GUI+Shift+Alt+←/→, F5, GUI+Ctrl+N, media prev/next, volume down/up. Home row: Tab, cut, prev/next tab, undo, print screen, GUI+Shift+F, GUI+Shift+Alt+F, scroll wheel. Bottom row: Shift+Enter, new/incognito/paste plain, GUI+PrintScreen, GUI+Ctrl+E, trans, GUI+Esc, close tab/window. Thumbs left: Alt, Shift, Ctrl. Thumbs right: F11, F12, trans."},
+ 3:{title:"L3 — Numbers",trigger:"hold Del/L3 (left outer thumb) — lt_l",
+       body:"Numbers and navigation. Top row left: Ctrl+Shift+A, Ctrl+P, Ctrl+Shift+P, GUI+Ctrl+B, F3. Top row right: 0, 5–8. Home row left: GUI/Ctrl/Alt/Shift, BT1. Home row right: 9, 1–4. Row 3: ñ, OSM G-S, Backspace, Enter, GUI+Alt+S, BT2, Space, arrows, GUI+S. Thumbs: trans, ^, *, -, =, +."},
+  4:{title:"L4 — Mods right",trigger:"hold REX1 (right outer key) — lt_r",
+     body:"Right-hand modifier layer. Alpha keys pass through for mod+key chords. Combos active — roll adjacent fingers for brackets, braces, parens, quotes. LEX1 ext: OSM GUI+Shift+B. Row 3 right: Alt, GUI, Ctrl direct. Output Toggle on top-right corner. Thumbs: one-shot GUI+Alt, GUI+Ctrl, GUI+Shift, Shift, Ctrl+Alt, Ctrl+Shift."},
+   5:{title:"L5 — Mods left",trigger:"hold LEX1 (left outer key) — lt_l",
+      body:"Left-hand modifier layer, mirror of L4. Alpha keys pass through. Combos active on this layer too. Row 3 right: Alt, GUI, Ctrl direct. REX1 ext: Shift+Tab. BT Clear on top-right corner. Thumbs: one-shot GUI+Alt, GUI+Ctrl, Shift, GUI+Shift, Ctrl+Alt, Ctrl+Shift."},
+6:{title:"L6 — Fn / Sym+Nav",trigger:"hold Enter (right middle thumb) — lt_r",
+      body:"Symbol and navigation layer. Top row: GUI+1–5 (workspace) + Ctrl+5/1–4 (groups). Home row left: 0, (, {, $, <. Home row right: >, GUI+arrows (↑↓←→). Row 3 left: Ctrl+Backspace, [, ), }, ]. Row 3 inner: GUI+Shift+Ctrl+Space. Row 3 right: _, H, K, J, L, # (REX1). Thumbs left: \", :, '. Thumbs right: Ctrl+\\→Ctrl+N (macro), [held], Ctrl+/. Combos active on L4/L5/L6."},
+};
+
+const COMBOS=[
+  {pos:[10,11],tip:"A+R → :"},
+  {pos:[11,12],tip:"R+S → ["},
+  {pos:[12,13],tip:"S+T → {"},
+  {pos:[10,12],tip:"A+S → 0"},
+  {pos:[11,13],tip:"R+T → <"},
+  {pos:[10,13],tip:"A+T → ("},
+  {pos:[1,2],  tip:"W+F → _"},
+  {pos:[2,3],  tip:"F+P → #"},
+  {pos:[6,7],  tip:"L+U → Q"},
+  {pos:[7,8],  tip:"U+Y → -"},
+  {pos:[16,17],tip:"N+E → }"},
+  {pos:[18,17],tip:"I+E → ]"},
+  {pos:[18,16],tip:"I+N → >"},
+  {pos:[17,19],tip:"E+O → $"},
+  {pos:[18,19],tip:"I+O → '"},
+  {pos:[19,16],tip:"O+N → )"},
+  {pos:[14,15],tip:'G+M → "'},
+];
+const COMBO_LAYERS=[4,5,6];
+
+const L={
+0:{keys:[
+  {l:"Q"},{l:"W"},{l:"F"},{l:"P"},{l:"B"},
+  {l:"J"},{l:"L"},{l:"U"},{l:"Y"},{l:";",tip:"Semicolon"},
+  {l:"A"},{l:"R"},{l:"S"},{l:"T"},{l:"G"},
+  {l:"M"},{l:"N"},{l:"E"},{l:"I"},{l:"O"},
+  {l:"Tab",s:"→L5",tip:"Tab / L5 Mods2",desc:"Tap = Tab\nHold = L5 (lt_l — right-hand key needed)",tag:"layer",cls:"ext layer"},
+  {l:"Z"},{l:"X"},{l:"C"},{l:"D"},{l:"V"},
+  {l:"K"},{l:"H"},{l:",",tip:"Comma"},{l:".",tip:"Period"},{l:"/",s:"⇧",tip:"Slash / Shift",desc:"Tap = /\nHold = Shift"},
+  {l:"Esc",s:"→L4",tip:"Esc / L4 Mods",desc:"Tap = Esc\nHold = L4 (lt_r — left-hand key needed)",tag:"layer",cls:"ext layer"},
+  {l:"Del",s:"→L3",tip:"Del / L3 Num",desc:"Tap = Del\nHold = L3 Num (lt_l — right-hand key needed)",tag:"layer",cls:"thumb layer"},
+  {l:"Mo",s:"L1",tip:"Momentary L1 Sym",desc:"Hold = L1 Sym",tag:"layer",cls:"thumb layer"},
+  {l:"⌫",tip:"Backspace",cls:"thumb"},
+  {l:"Spc",tip:"Space",cls:"thumb"},
+  {l:"↵",s:"→L6",tip:"Enter / L6 Fn",desc:"Tap = Enter\nHold = L6 Fn (lt_r — left-hand key needed)",tag:"layer",cls:"thumb layer"},
+  {l:"Mo",s:"L2",tip:"Momentary L2 Sys",desc:"Hold = L2 Sys",tag:"layer",cls:"thumb layer"},
+]},
+1:{keys:[
+{l:"~",tip:"Tilde"},{l:"@",tip:"At"},{l:"⇧",tip:"Shift",desc:"Left Shift key"},{l:"%",tip:"Percent"},{l:"&",tip:"Ampersand"},
+   {l:"^",tip:"Caret"},{l:"-",tip:"Minus"},{l:"=",tip:"Equal"},{l:"+",tip:"Plus"},{l:"*",tip:"Asterisk"},
+  {l:"C-a",tip:"Ctrl+A",desc:"Select all",tag:"macro",cls:"macro"},
+  {l:"C-s",tip:"Ctrl+S",desc:"Save",tag:"macro",cls:"macro"},
+  {l:"C-c",tip:"Ctrl+C",desc:"Copy",tag:"macro",cls:"macro"},
+  {l:"C-v",tip:"Ctrl+V",desc:"Paste",tag:"macro",cls:"macro"},
+  {l:"|",tip:"Pipe"},
+  {l:"\\",tip:"Backslash"},{l:"←",tip:"Left"},{l:"↑",tip:"Up"},{l:"↓",tip:"Down"},{l:"→",tip:"Right"},
+{l:"GUI",tip:"Left GUI / ⌘ / Win",cls:"ext"},
+   {l:"OSM",s:"G-S",tip:"One-shot GUI+Shift",desc:"⌘⇧ one-shot — gui_shift macro",tag:"macro",cls:"macro"},
+    {l:"⇧",s:"Tab",tip:"Shift+Tab",desc:"⇧Tab — reversed tab navigation"},
+   {l:"G-c",tip:"GUI+C  ⌘C",tag:"macro",cls:"macro"},
+   {l:"G-v",tip:"GUI+V  ⌘V",tag:"macro",cls:"macro"},
+   {l:"G-C-v",tip:"GUI+Ctrl+V",desc:"⌘^V",tag:"macro",cls:"macro"},
+   {l:"Home",tip:"Home",desc:"Start of line"},
+   {l:"G-Spc",tip:"GUI+Space",desc:"⌘Space — Spotlight / launcher",tag:"macro",cls:"macro"},
+   {l:'"_',tip:"Quote + Underscore",desc:'Types " then _',tag:"macro",cls:"macro"},
+   {l:"C-b",tip:"Ctrl+B",desc:"Bold / tmux prefix",tag:"macro",cls:"macro"},
+   {l:"?",tip:"Question mark"},
+   {l:"End",tip:"End",desc:"End of line",cls:"ext"},
+  {l:"G-A-↵",tip:"GUI+Alt+Enter",desc:"⌘⌥Return — gui_alt_enter macro",tag:"macro",cls:"thumb macro"},
+  {l:"▬",s:"trans",tip:"Transparent",desc:"Passes through to base layer",cls:"thumb trans"},
+  {l:"!",tip:"Exclamation",cls:"thumb"},
+  {l:"G-↵",tip:"GUI+Enter",desc:"⌘Return",tag:"macro",cls:"thumb macro"},
+  {l:"OSM",s:"C-A",tip:"One-shot Ctrl+Alt",desc:"^⌥ one-shot",cls:"thumb"},
+  {l:"G-A-Spc",tip:"GUI+Alt+Space",desc:"⌘⌥Space",tag:"macro",cls:"thumb macro"},
+]},
+2:{keys:[
+  {l:"C-S-S",tip:"Ctrl+Shift+S",desc:"Save As / alternate save",tag:"macro",cls:"macro"},
+  {l:"F2",tip:"F2 — Rename",cls:"fn"},
+  {l:"G-S-A-←",tip:"GUI+Shift+Alt+Left",desc:"⌘⇧⌥← — workspace left",tag:"macro",cls:"macro"},
+  {l:"G-S-A-→",tip:"GUI+Shift+Alt+Right",desc:"⌘⇧⌥→ — workspace right",tag:"macro",cls:"macro"},
+  {l:"F5",tip:"F5 — Refresh"},
+  {l:"G-C-n",tip:"GUI+Ctrl+N",desc:"⌘^N — new window",tag:"macro",cls:"macro"},
+  {l:"⏮",tip:"Media Previous"},{l:"⏭",tip:"Media Next"},
+  {l:"🔉",tip:"Volume Down"},{l:"🔊",tip:"Volume Up"},
+  {l:"Tab",tip:"Tab",cls:"ext"},
+  {l:"C-x",tip:"Ctrl+X",desc:"Cut",tag:"macro",cls:"macro"},
+  {l:"C-S-Tab",tip:"Ctrl+Shift+Tab",desc:"Previous tab",tag:"macro",cls:"macro"},
+  {l:"C-Tab",tip:"Ctrl+Tab",desc:"Next tab",tag:"macro",cls:"macro"},
+  {l:"C-z",tip:"Ctrl+Z",desc:"Undo",tag:"macro",cls:"macro"},
+  {l:"PrtSc",tip:"Print Screen"},
+  {l:"G-S-F",tip:"GUI+Shift+F",desc:"⌘⇧F",tag:"macro",cls:"macro"},
+  {l:"G-S-A-F",tip:"GUI+Shift+Alt+F",desc:"⌘⇧⌥F",tag:"macro",cls:"macro"},
+  {l:"W↑",tip:"Scroll Wheel Up",desc:"msc SCRL_UP"},
+  {l:"W↓",tip:"Scroll Wheel Down",desc:"msc SCRL_DOWN"},
+  {l:"S-↵",tip:"Shift+Enter",desc:"New line without submit",cls:"ext"},
+  {l:"C-n",tip:"Ctrl+N",desc:"New",tag:"macro",cls:"macro"},
+  {l:"C-t",tip:"Ctrl+T",desc:"New tab",tag:"macro",cls:"macro"},
+  {l:"C-S-T",tip:"Ctrl+Shift+T",desc:"Reopen closed tab",tag:"macro",cls:"macro"},
+  {l:"C-S-N",tip:"Ctrl+Shift+N",desc:"New incognito window",tag:"macro",cls:"macro"},
+  {l:"C-S-V",tip:"Ctrl+Shift+V",desc:"Paste plain text / special",tag:"macro",cls:"macro"},
+  {l:"G-Prt",tip:"GUI+Print Screen",desc:"⌘PrtScr",tag:"macro",cls:"macro"},
+  {l:"G-C-e",tip:"GUI+Ctrl+E",desc:"⌘^E",tag:"macro",cls:"macro"},
+   {l:"▬",s:"trans",tip:"Transparent",desc:"Passes through to base layer",cls:"macro"},
+  {l:"G-Esc",tip:"GUI+Esc",desc:"⌘Esc",tag:"macro",cls:"macro"},
+  {l:"C-w",tip:"Ctrl+W",desc:"Close tab",tag:"macro",cls:"macro"},
+  {l:"G-w",tip:"GUI+W",desc:"⌘W — close window",cls:"ext macro"},
+  {l:"LAlt",tip:"Left Alt",cls:"thumb"},
+  {l:"⇧",tip:"Left Shift",cls:"thumb"},
+  {l:"Ctrl",tip:"Left Ctrl",cls:"thumb"},
+  {l:"F11",tip:"F11",cls:"fn"},
+  {l:"F12",tip:"F12",cls:"fn"},
+  {l:"▬",s:"trans",tip:"Transparent",desc:"Passes through to base layer",cls:"thumb trans"},
+]},
+3:{keys:[
+  {l:"C-S-a",tip:"Ctrl+Shift+A",desc:"Ctrl+Shift+A",tag:"macro",cls:"macro"},
+  {l:"C-p",tip:"Ctrl+P",desc:"Go to file / print",tag:"macro",cls:"macro"},
+  {l:"C-S-p",tip:"Ctrl+Shift+P",desc:"Command palette",tag:"macro",cls:"macro"},
+  {l:"G-C-b",tip:"GUI+Ctrl+B",desc:"⌘^B — sidebar toggle",tag:"macro",cls:"macro"},
+  {l:"F3",tip:"F3",desc:"F3 key",cls:"fn"},
+  {l:"0",tip:"0"},{l:"5",tip:"5"},{l:"6",tip:"6"},{l:"7",tip:"7"},{l:"8",tip:"8"},
+  {l:"GUI",tip:"Left GUI / ⌘"},{l:"Ctrl",tip:"Left Ctrl"},{l:"Alt",tip:"Left Alt ⌥"},{l:"⇧",tip:"Left Shift"},
+  {l:"BT1",tip:"Bluetooth slot 1",desc:"Switch to / pair device 1",tag:"bt",cls:"bt"},
+  {l:"9",tip:"9"},{l:"1",tip:"1"},{l:"2",tip:"2"},{l:"3",tip:"3"},{l:"4",tip:"4"},
+  {l:"ñ",tip:"N-tilde (ñ)",desc:"Types ñ via Unicode sequence: U+00F1",tag:"macro",cls:"macro"},
+  {l:"OSM",s:"G-S",tip:"One-shot GUI+Shift",desc:"⌘⇧ one-shot",tag:"macro",cls:"ext macro"},
+  {l:"⌫",tip:"Backspace"},
+  {l:"↵",tip:"Enter",cls:"ext"},
+  {l:"G-A-s",tip:"GUI+Alt+S",desc:"⌘⌥S",tag:"macro",cls:"macro"},
+  {l:"BT2",tip:"Bluetooth slot 2",desc:"Switch to / pair device 2",tag:"bt",cls:"bt"},
+  {l:"Spc",tip:"Space"},
+  {l:"←",tip:"Left"},{l:"↑",tip:"Up"},{l:"↓",tip:"Down"},{l:"→",tip:"Right"},
+  {l:"G-s",tip:"GUI+S",desc:"⌘S",tag:"macro",cls:"macro"},
+  {l:"▬",s:"trans",tip:"Transparent",desc:"Passes through to base layer",cls:"thumb trans"},
+  {l:"^",tip:"Caret",cls:"thumb"},
+  {l:"*",tip:"Asterisk",cls:"thumb"},
+  {l:"-",tip:"Minus",cls:"thumb"},
+  {l:"=",tip:"Equals",cls:"thumb"},
+  {l:"+",tip:"Plus",cls:"thumb"},
+]},
+4:{keys:[
+  {l:"Q"},{l:"W"},{l:"F"},{l:"P"},{l:"B"},
+  {l:"J"},{l:"L"},{l:"U"},{l:"Y"},{l:"OUT",s:"TOG",tip:"Output Toggle",desc:"Switch between USB and BLE",tag:"bt",cls:"bt"},
+  {l:"A"},{l:"R"},{l:"S"},{l:"T"},{l:"G"},
+  {l:"M"},{l:"N"},{l:"E"},{l:"I"},{l:"O"},
+  {l:"OSM",s:"G-S-B",tip:"One-shot GUI+Shift+B",desc:"⌘⇧B one-shot",tag:"macro",cls:"ext macro"},
+  {l:"Z"},{l:"X"},{l:"C"},{l:"D"},{l:"V"},
+  {l:"K"},{l:"H"},
+  {l:"Alt",tip:"Left Alt ⌥"},{l:"GUI",tip:"Left GUI ⌘"},{l:"Ctrl",tip:"Left Ctrl"},
+  {l:"▬",s:"trans",tip:"Transparent",desc:"Passes through to base layer",cls:"ext trans"},
+  {l:"OSM",s:"G-A",tip:"One-shot GUI+Alt",desc:"⌘⌥ one-shot",cls:"thumb"},
+  {l:"OSM",s:"G-C",tip:"One-shot GUI+Ctrl",desc:"⌘^ one-shot",cls:"thumb"},
+  {l:"OSM",s:"G-S",tip:"One-shot GUI+Shift",desc:"⌘⇧ one-shot",cls:"thumb"},
+  {l:"⇧",tip:"Left Shift",cls:"thumb"},
+  {l:"OSM",s:"C-A",tip:"One-shot Ctrl+Alt",desc:"^⌥ one-shot",cls:"thumb"},
+  {l:"OSM",s:"C-S",tip:"One-shot Ctrl+Shift",desc:"^⇧ one-shot",cls:"thumb"},
+]},
+5:{keys:[
+  {l:"Q"},{l:"W"},{l:"F"},{l:"P"},{l:"B"},
+  {l:"J"},{l:"L"},{l:"U"},{l:"Y"},{l:"BT",s:"CLR",tip:"Bluetooth Clear",desc:"Clears pairing on current slot",cls:"danger"},
+  {l:"A"},{l:"R"},{l:"S"},{l:"T"},{l:"G"},
+  {l:"M"},{l:"N"},{l:"E"},{l:"I"},{l:"O"},
+  {l:"▬",s:"trans",tip:"Transparent",desc:"Passes through to base layer",cls:"ext trans"},
+  {l:"Z"},{l:"X"},{l:"C"},{l:"D"},{l:"V"},
+  {l:"K"},{l:"H"},
+  {l:"Alt",tip:"Left Alt ⌥"},{l:"GUI",tip:"Left GUI ⌘"},{l:"Ctrl",tip:"Left Ctrl"},
+  {l:"⇧",s:"Tab",tip:"Shift+Tab",desc:"⇧Tab — reversed tab navigation",cls:"ext"},
+  {l:"OSM",s:"G-A",tip:"One-shot GUI+Alt",desc:"⌘⌥ one-shot",cls:"thumb"},
+  {l:"OSM",s:"G-C",tip:"One-shot GUI+Ctrl",desc:"⌘^ one-shot",cls:"thumb"},
+  {l:"⇧",tip:"Left Shift",cls:"thumb"},
+  {l:"OSM",s:"G-S",tip:"One-shot GUI+Shift",desc:"⌘⇧ one-shot",cls:"thumb"},
+  {l:"OSM",s:"C-A",tip:"One-shot Ctrl+Alt",desc:"^⌥ one-shot",cls:"thumb"},
+  {l:"OSM",s:"C-S",tip:"One-shot Ctrl+Shift",desc:"^⇧ one-shot",cls:"thumb"},
+]},
+6:{keys:[
+  {l:"G-1",tip:"GUI+1",desc:"⌘1 — workspace/window 1",tag:"macro",cls:"macro"},
+  {l:"G-2",tip:"GUI+2",desc:"⌘2 — workspace/window 2",tag:"macro",cls:"macro"},
+  {l:"G-3",tip:"GUI+3",desc:"⌘3 — workspace/window 3",tag:"macro",cls:"macro"},
+  {l:"G-4",tip:"GUI+4",desc:"⌘4 — workspace/window 4",tag:"macro",cls:"macro"},
+  {l:"G-5",tip:"GUI+5",desc:"⌘5 — workspace/window 5",tag:"macro",cls:"macro"},
+  {l:"C-5",tip:"Ctrl+5",desc:"⌘5 — grouping",tag:"macro",cls:"macro"},
+  {l:"C-1",tip:"Ctrl+1",desc:"⌘1 — first group",tag:"macro",cls:"macro"},
+  {l:"C-2",tip:"Ctrl+2",desc:"⌘2 — second group",tag:"macro",cls:"macro"},
+  {l:"C-3",tip:"Ctrl+3",desc:"⌘3 — third group",tag:"macro",cls:"macro"},
+  {l:"C-4",tip:"Ctrl+4",desc:"⌘4 — fourth group",tag:"macro",cls:"macro"},
+  {l:"0",tip:"0"},
+  {l:"(",tip:"Left Paren"},
+  {l:"{",tip:"Left Brace"},
+  {l:"$",tip:"Dollar"},
+  {l:"<",tip:"Less Than"},
+  {l:">",tip:"Greater Than"},
+  {l:"G-←",tip:"GUI+Left",desc:"⌘← — start of line / desktop left",tag:"macro",cls:"macro"},
+  {l:"G-↑",tip:"GUI+Up",desc:"⌘↑ — maximize / move up",tag:"macro",cls:"macro"},
+  {l:"G-↓",tip:"GUI+Down",desc:"⌘↓ — restore / move down",tag:"macro",cls:"macro"},
+  {l:"G-→",tip:"GUI+Right",desc:"⌘→ — end of line / desktop right",tag:"macro",cls:"macro"},
+  {l:"C-⌫",tip:"Ctrl+Backspace",desc:"Delete previous word",cls:"ext"},
+  {l:"[",tip:"Left Bracket"},
+  {l:")",tip:"Right Paren"},
+  {l:"}",tip:"Right Brace"},
+  {l:"]",tip:"Right Bracket"},
+  {l:"G-S-C-Spc",tip:"GUI+Shift+Ctrl+Space",desc:"⌘⇧^Space",tag:"macro",cls:"macro"},
+  {l:"_",tip:"Underscore"},
+  {l:"H",tip:"H"},
+  {l:"K",tip:"K"},
+  {l:"J",tip:"J"},
+  {l:"L",tip:"L"},
+  {l:"#",tip:"Hash",cls:"ext"},
+  {l:'"',tip:"Double Quote",cls:"thumb"},
+  {l:":",tip:"Colon",cls:"thumb"},
+  {l:"'",tip:"Single Quote",cls:"thumb"},
+  {l:"C\\N",tip:"Ctrl+\\ → Ctrl+N",desc:"ctrl_backslash_ctrl_n macro\nSplit pane / new pane shortcut",tag:"macro",cls:"thumb macro"},
+  {l:"▬",s:"trans",tip:"Transparent",desc:"Passes through to base layer",cls:"thumb trans"},
+  {l:"C-/",tip:"Ctrl+Slash",desc:"Toggle line comment",tag:"macro",cls:"thumb macro"},
+]},
+};
+
+function render(li){
+  const keys=L[li].keys;
+  const kb=document.getElementById('kb');
+  kb.innerHTML='';
+
+  // combos
+  const comboSet=new Set(), comboMap={};
+  if(COMBO_LAYERS.includes(li)){
+    COMBOS.forEach(c=>c.pos.forEach(p=>{
+      comboSet.add(p);
+      if(!comboMap[p])comboMap[p]=[];
+      comboMap[p].push(c);
+    }));
+  }
+
+  // description
+  const d=DESCS[li];
+  document.getElementById('ldesc').innerHTML=
+    `<div><div class="ld-title">${d.title}</div><div class="ld-trigger">${d.trigger}</div></div>`+
+    `<div class="ld-body">${d.body}</div>`;
+
+  function mkKey(k,idx){
+    const isCombo=comboSet.has(idx);
+    const div=document.createElement('div');
+    let cls='key '+(k.cls||'');
+    if(isCombo&&!(k.cls||'').includes('held')&&!(k.cls||'').includes('trans')) cls+=' combo';
+    div.className=cls.trim();
+
+    const top=document.createElement('div');
+    top.className='kl';
+    top.textContent=k.l||(k.tip?k.tip.split(' ')[0]:'▬');
+    div.appendChild(top);
+
+    if(k.s){const sub=document.createElement('div');sub.className='ks';sub.textContent=k.s;div.appendChild(sub);}
+
+    const tt=document.createElement('div');tt.className='tooltip';
+    const tagName=k.tag||(isCombo?'combo':null);
+    if(tagName){
+      const tag=document.createElement('div');
+      tag.className='tt-tag tag-'+tagName;
+      tag.textContent={macro:'macro',combo:'combo',layer:'layer tap',held:'active layer',fn:'fn key',bt:'bluetooth'}[tagName]||tagName;
+      tt.appendChild(tag);
+    }
+    const ttitle=document.createElement('div');
+    ttitle.className='tt';
+    ttitle.textContent=k.tip||(k.l||'—');
+    tt.appendChild(ttitle);
+
+    if(k.desc){
+      k.desc.split('\n').forEach(line=>{
+        const td=document.createElement('div');td.className='td';td.textContent=line;tt.appendChild(td);
+      });
+    }
+    if(isCombo&&comboMap[idx]){
+      comboMap[idx].forEach(c=>{
+        const cd=document.createElement('div');cd.className='td ce';cd.textContent=c.tip;tt.appendChild(cd);
+      });
+    }
+    div.appendChild(tt);
+    return div;
+  }
+
+  function mkRow(slice,start,extra){
+    const row=document.createElement('div');
+    row.className='row'+(extra?' '+extra:'');
+    slice.forEach((k,i)=>row.appendChild(mkKey(k,start+i)));
+    return row;
+  }
+
+  kb.appendChild(mkRow(keys.slice(0,10),0));
+  kb.appendChild(mkRow(keys.slice(10,20),10));
+  kb.appendChild(mkRow(keys.slice(20,32),20));
+
+  const trow=document.createElement('div');trow.className='row center';
+  trow.appendChild(Object.assign(document.createElement('div'),{className:'sep'}));
+  keys.slice(32,38).forEach((k,i)=>{
+    trow.appendChild(mkKey(k,32+i));
+    if(i===2)trow.appendChild(Object.assign(document.createElement('div'),{className:'sep'}));
+  });
+  kb.appendChild(trow);
+}
+
+document.querySelectorAll('.layer-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.layer-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render(+btn.dataset.l);
+  });
+});
+render(0);
+</script>
